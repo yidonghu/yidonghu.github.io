@@ -117,6 +117,24 @@ for (const r of resources) {
   if (!r.data.summary) WARNS.push(`${r.file}：缺少 summary，卡片上没有说明文字`);
 }
 
+/* ---------- 自定义页面（/名字/） ---------- */
+const RESERVED_PAGE_SLUGS = ['posts', 'resources', 'tags', 'archive', 'about', 'rss', '404', 'index'];
+const pages = collect('src/data/pages');
+for (const p of pages) {
+  if (!p.slug.match(/^[a-z0-9][a-z0-9_-]*$/i)) ERRORS.push(`${p.file}：文件名只能用字母、数字、- 和 _，因为它就是网址`);
+  if (RESERVED_PAGE_SLUGS.includes(p.slug.toLowerCase())) {
+    ERRORS.push(`${p.file}：「${p.slug}」与站点已有路径冲突，换一个名字`);
+  }
+  if (!p.data.title) ERRORS.push(`${p.file}：缺少 title`);
+  if (p.data.nav === true && !(p.data.navLabel || p.data.title)) {
+    WARNS.push(`${p.file}：加入了顶栏导航，但没写 navLabel，会用标题顶上`);
+  }
+  if (p.data.order !== undefined && p.data.order !== '' && Number.isNaN(Number(p.data.order))) {
+    WARNS.push(`${p.file}：order 不是数字（${p.data.order}），排序会按 999 处理`);
+  }
+  if (!p.data.description) WARNS.push(`${p.file}：缺少 description，标题下方与 SEO 会空着`);
+}
+
 /* ---------- 输出 ---------- */
 const line = (s) => process.stdout.write(s + '\n');
 line('');
@@ -124,6 +142,7 @@ line('  内容体检');
 line('  ─────────────────────────────────────────');
 line(`  文章   ${String(posts.length).padStart(2)} 篇${drafts ? `（其中草稿 ${drafts} 篇不进构建）` : ''}`);
 line(`  资源   ${String(resources.length).padStart(2)} 条`);
+line(`  页面   ${String(pages.length).padStart(2)} 个自定义页面`);
 line(`  标签   ${new Set(posts.flatMap((p) => (Array.isArray(p.data.tags) ? p.data.tags : [])).concat(resources.flatMap((r) => (Array.isArray(r.data.tags) ? r.data.tags : [])))).size} 个`);
 line('  ─────────────────────────────────────────');
 if (WARNS.length) {

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPages, formatDate } from '../lib/content';
+
+export async function getStaticPaths() {
+  return getAllPages().map((p) => ({ params: { slug: p.slug }, props: { page: p } }));
+}
+
+const { page } = Astro.props;
+const data = page.data;
+const hasBody = page.body.trim().length > 0;
+---
+<BaseLayout title={data.title} description={data.description}>
+  <div class="breadcrumb">
+    <a href="/">~/首页</a> / <span>{page.slug}</span>
+  </div>
+
+  <header class="page-head">
+    <h1>{data.title}</h1>
+    {data.description && <p class="page-sub">{data.description}</p>}
+    {(data.updated || data.nav) && (
+      <div class="post-meta">
+        {data.updated && <span>更新于 {formatDate(data.updated)}</span>}
+        {data.updated && data.nav && <span class="sep">·</span>}
+        {data.nav && <span>已加入顶栏导航</span>}
+      </div>
+    )}
+  </header>
+
+  <article class="prose">
+    {hasBody ? <page.Content /> : <p class="mute">这个页面还没有内容，去后台「页面」里补上正文即可。</p>}
+  </article>
+</BaseLayout>

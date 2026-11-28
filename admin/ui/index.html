@@ -120,6 +120,7 @@
   <span class="hint">127.0.0.1 · local only</span>
   <nav class="tabs">
     <button class="tab" data-pane="posts" data-on="true">文章</button>
+    <button class="tab" data-pane="pages">页面</button>
     <button class="tab" data-pane="resources">资源</button>
     <button class="tab" data-pane="site">站点设置</button>
     <button class="tab" data-pane="publish">发布</button>
@@ -137,6 +138,18 @@
       <button class="btn main" id="new-post">+ 新文章</button>
     </div>
     <div class="list" id="post-list"></div>
+  </section>
+
+  <!-- 页面 -->
+  <section class="pane" id="pane-pages">
+    <div class="bar">
+      <h2>自定义页面</h2>
+      <span class="hint" id="pages-count"></span>
+      <span class="sp"></span>
+      <span class="hint">网址为 /路径/，如 /links/</span>
+      <button class="btn main" id="new-page">+ 新页面</button>
+    </div>
+    <div class="list" id="page-list"></div>
   </section>
 
   <!-- 资源 -->
@@ -190,7 +203,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const state = { posts: [], resources: [], site: null, git: null };
+const state = { posts: [], pages: [], resources: [], site: null, git: null };
 
 function toast(msg, bad) {
   const el = document.getElementById('toast');
@@ -215,10 +228,12 @@ async function api(url, options) {
 async function load() {
   const data = await api('/api/state');
   state.posts = data.posts;
+  state.pages = data.pages || [];
   state.resources = data.resources;
   state.site = data.site;
   state.git = data.git;
   renderPosts();
+  renderPages();
   renderResources();
   renderSite();
   renderGit();
@@ -381,6 +396,135 @@ function openPost(slug) {
     if (!confirm(`删除 ${slug}.md？该操作会删除文件（可被 git 回滚）。`)) return;
     try {
       await api(`/api/post?slug=${encodeURIComponent(slug)}`, { method: 'DELETE' });
+      toast('已删除');
+      closeDrawer();
+      await load();
+    } catch (e) { toast(e.message, true); }
+  });
+}
+
+/* ---------------- 页面（/自定义路径/） ---------------- */
+
+function pageRow(p) {
+  return `
+    <div class="item" data-slug="${esc(p.slug)}">
+      <span class="t">${esc(p.data.title || p.slug)}</span>
+      <span class="tag">/${esc(p.slug)}/</span>
+      ${p.data.nav ? '<span class="tag">顶栏</span>' : ''}
+      ${p.data.draft ? '<span class="tag draft">草稿</span>' : ''}
+    </div>`;
+}
+
+function renderPages() {
+  const list = document.getElementById('page-list');
+  list.innerHTML = state.pages.map(pageRow).join('') || '<p class="hint" style="padding:1.2rem 0">还没有自定义页面</p>';
+  document.getElementById('pages-count').textContent = state.pages.length + ' 个';
+  list.querySelectorAll('.item').forEach((el) => {
+    el.addEventListener('click', () => openPage(el.dataset.slug));
+  });
+}
+
+function pageFields(data, isNew) {
+  return `
+    <div class="field"><label>页面标题</label><input type="text" name="title" value="${esc(data.title || '')}" placeholder="例如 常用链接" /></div>
+    <div class="field"><label>访问路径（只填名字，网址是 /名字/）</label>
+      <input type="text" name="slug" value="${isNew ? '' : esc(data._slug || '')}" placeholder="如 links → 访问 /links/" ${isNew ? '' : 'readonly'} />
+      <p class="hint">只能用字母、数字、- 和 _；posts / resources / tags / archive / about 已被占用。</p>
+    </div>
+    <div class="field"><label>一句话简介（会显示在标题下方，也用于 SEO）</label><input type="text" name="description" value="${esc(data.description || '')}" /></div>
+    <div class="row3">
+      <div class="field"><label>排序（数字小的靠前）</label><input type="text" name="order" value="${esc(data.order ?? 10)}" /></div>
+      <div class="field"><label>更新时间</label><input type="date" name="updated" value="${esc(String(data.updated || '').slice(0, 10))}" /></div>
+      <div class="field"><label>导航文字（留空用标题）</label><input type="text" name="navLabel" value="${esc(data.navLabel || '')}" /></div>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="nav" ${data.nav ? 'checked' : ''} /> 加入顶栏导航</label>
+      <label class="check"><input type="checkbox" name="draft" ${data.draft ? 'checked' : ''} /> 存为草稿</label>
+    </div>`;
+}
+
+const PAGE_TEMPLATE = `## 小标题
+
+写点什么。支持 Markdown：**加粗**、\`代码\`、[链接](https://example.com)、列表、代码块。
+
+- 第一条
+- 第二条`;
+
+function openPage(slug) {
+  const item = slug ? state.pages.find((p) => p.slug === slug) : null;
+  const data = item ? { ...item.data, _slug: item.slug } : { order: 10, updated: new Date().toISOString().slice(0, 10) };
+  const body = item ? item.body : PAGE_TEMPLATE;
+  document.getElementById('panel').innerHTML = `
+    <div class="panel-head">
+      <span>${item ? '编辑页面' : '新建页面'}</span>
+      <span class="sp"></span>
+      <button class="btn" id="toggle-preview">预览</button>
+      ${item ? '<button class="btn danger" id="del-page">删除</button>' : ''}
+      <button class="btn" id="close-panel">关闭</button>
+    </div>
+    <div id="fields">${pageFields(data, !item)}</div>
+    <div class="field"><label>正文（Markdown）</label><textarea id="body">${esc(body)}</textarea></div>
+    <div class="preview" id="preview"></div>
+    <div class="bar" style="margin-top:.4rem">
+      <button class="btn main" id="save-page">保存</button>
+      <span class="hint" id="page-url">${item ? `保存后地址：/${item.slug}/` : '保存后访问 /你填的路径/'}</span>
+    </div>`;
+  document.getElementById('drawer').dataset.on = 'true';
+
+  const slugInput = document.querySelector('#fields [name="slug"]');
+  if (!item && slugInput) {
+    slugInput.addEventListener('input', () => {
+      const v = slugInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      document.getElementById('page-url').textContent = v ? `保存后访问 /${v}/` : '保存后访问 /你填的路径/';
+    });
+  }
+
+  document.getElementById('close-panel').addEventListener('click', closeDrawer);
+  document.getElementById('toggle-preview').addEventListener('click', () => {
+    const pv = document.getElementById('preview');
+    const ta = document.getElementById('body');
+    if (pv.dataset.on === 'true') {
+      pv.dataset.on = 'false';
+      ta.style.display = '';
+    } else {
+      pv.innerHTML = markdown(ta.value);
+      pv.dataset.on = 'true';
+      ta.style.display = 'none';
+    }
+  });
+
+  document.getElementById('save-page').addEventListener('click', async () => {
+    const f = document.getElementById('fields');
+    const get = (n) => f.querySelector(`[name="${n}"]`);
+    const payload = {
+      slug: item ? item.slug : (get('slug').value.trim() || null),
+      create: !item,
+      data: {
+        title: get('title').value.trim(),
+        description: get('description').value.trim(),
+        order: Number(get('order').value.trim() || 10),
+        updated: get('updated').value || new Date().toISOString().slice(0, 10),
+        navLabel: get('navLabel').value.trim(),
+        nav: get('nav').checked,
+        draft: get('draft').checked,
+      },
+      body: document.getElementById('body').value,
+    };
+    if (!payload.data.title) return toast('页面标题不能为空', true);
+    if (!item && !payload.slug) return toast('要填一个访问路径，比如 links', true);
+    try {
+      const r = await api('/api/page', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      toast(`已保存，地址 ${r.path}`);
+      closeDrawer();
+      await load();
+    } catch (e) { toast(e.message, true); }
+  });
+
+  const del = document.getElementById('del-page');
+  if (del) del.addEventListener('click', async () => {
+    if (!confirm(`删除 ${slug}.md？该页面与顶栏入口会一起消失（可被 git 回滚）。`)) return;
+    try {
+      await api(`/api/page?slug=${encodeURIComponent(slug)}`, { method: 'DELETE' });
       toast('已删除');
       closeDrawer();
       await load();
@@ -593,6 +737,7 @@ document.querySelectorAll('.tab').forEach((tab) => {
 });
 
 document.getElementById('new-post').addEventListener('click', () => openPost(null));
+document.getElementById('new-page').addEventListener('click', () => openPage(null));
 document.getElementById('new-res').addEventListener('click', () => openResource(null));
 document.getElementById('post-filter').addEventListener('input', (e) => {
   const q = e.target.value.trim().toLowerCase();

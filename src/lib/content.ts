@@ -21,8 +21,20 @@ export type Resource = {
   body: string;
 };
 
+/** 根路径下的自定义页面：/xxxx/ */
+export type CustomPage = {
+  slug: string;
+  data: Record<string, any>;
+  Content: any;
+  body: string;
+};
+
 const postModules = import.meta.glob('../data/posts/*.md', { eager: true }) as Record<string, MdModule>;
 const resourceModules = import.meta.glob('../data/resources/*.md', { eager: true }) as Record<string, MdModule>;
+const pageModules = import.meta.glob('../data/pages/*.md', { eager: true }) as Record<string, MdModule>;
+
+/** 与静态路由重名的页面会被忽略，避免抢路径 */
+const RESERVED_SLUGS = new Set(['posts', 'resources', 'tags', 'archive', 'about', 'rss', '404', 'index']);
 
 /** 不同版本的 Markdown 模块对 rawContent 的暴露方式不一致，这里统一成字符串 */
 function rawOf(mod: MdModule): string {
@@ -111,8 +123,20 @@ export function getAllResources(): Resource[] {
     .sort((a, b) => new Date(b.data.updated ?? 0).getTime() - new Date(a.data.updated ?? 0).getTime());
 }
 
-export function allTags(posts: Post[] = getAllPosts()): Array<{ tag: string; count: number }> {
-  const map = new Map<string, number>();
+/** 根路径自定义页面，按 order 升序 */
+export function getAllPages(): CustomPage[] {
+  return Object.entries(pageModules)
+    .map(([path, mod]) => ({
+      slug: slugOf(path),
+      data: mod.frontmatter ?? {},
+      Content: mod.default,
+      body: rawOf(mod),
+    }))
+    .filter((p) => !p.data.draft && !RESERVED_SLUGS.has(p.slug))
+    .sort((a, b) => Number(a.data.order ?? 999) - Number(b.data.order ?? 999) || a.slug.localeCompare(b.slug));
+}
+
+export function allTags(posts: Post[] = getAllPosts()): Array<{ tag: string; count: number }> {  const map = new Map<string, number>();
   for (const p of posts) {
     const tags: string[] = Array.isArray(p.data.tags) ? p.data.tags : [];
     for (const t of tags) map.set(t, (map.get(t) ?? 0) + 1);

@@ -1,6 +1,6 @@
 # yidonghu 个人博客
 
-终端极客风格的个人站点，Astro 5 静态构建，托管在 GitHub Pages。含独立「资源分享」分区、明暗双主题、本地零依赖管理后台与 Windows 一键启动脚本。
+夜色玻璃拟态的个人站点，Astro 5 静态构建，托管在 GitHub Pages。含独立「资源分享」分区、明暗双主题、任意路径的自定义页面、本地零依赖管理后台与 Windows 一键启动脚本。
 
 | 项 | 地址 |
 | --- | --- |
@@ -44,10 +44,12 @@ blog_v2.0/
 │  │  └─ site.ts            # 读配置、导出 site/layout、注入 CSS 变量
 │  ├─ data/
 │  │  ├─ posts/*.md         # 文章
-│  │  └─ resources/*.md     # 资源分享
+│  │  ├─ resources/*.md     # 资源分享
+│  │  └─ pages/*.md         # 自定义页面：文件名就是网址 /文件名/
 │  ├─ layouts/BaseLayout.astro
 │  ├─ components/           # PostCard / ResourceCard / TagPill
 │  ├─ pages/                # 首页、文章、标签、归档、资源、关于、RSS、404
+│  │  └─ [slug].astro       # 根路径自定义页面路由
 │  ├─ lib/content.ts        # 读取 Markdown、排序、标题、阅读时长、标签统计
 │  └─ styles/global.css     # 全站样式（含明暗两套变量）
 ├─ admin/
@@ -139,7 +141,32 @@ pinned: false
 - 阅读时长按中文 400 字/分钟、英文 200 词/分钟自动估算
 - 正文里的 `##` / `###` 标题会自动生成右侧目录
 
-## 加一条资源
+## 加一个自定义页面（`/任意名字/`）
+
+除了文章和资源，站点支持**任意根路径页面**，地址就是文件名：`src/data/pages/links.md` → `https://yidonghu.github.io/links/`。
+
+在 `src/data/pages/` 新建 `xxx.md`：
+
+```yaml
+---
+title: "页面标题"          # 必填
+description: "一句话简介"   # 显示在标题下方，也进 SEO
+nav: true                  # 是否加入顶栏导航
+navLabel: "./链接"          # 顶栏上的文字，留空用 title
+order: 10                  # 排序，数字小的靠前
+updated: 2026-11-29
+draft: false               # true 则不生成页面
+---
+```
+
+正文就是普通 Markdown，`##` / `###` 照常排版。
+
+- 文件名只能用字母、数字、`-`、`_`，因为它直接当网址用
+- `posts` / `resources` / `tags` / `archive` / `about` / `rss` / `404` / `index` 是站点已有路径，不能拿来做页面名，`npm run check` 会报错拦住
+- 页面之间、页面和文章之间可以互相链接，写 `/名字/` 即可
+- 不想留示例页就删掉 `src/data/pages/links.md`，顶栏的「链接」入口会自动消失
+
+最快的做法是后台「页面」页签 →「+ 新页面」→ 填标题和路径 → 保存 → 去「发布」推送，等 Actions 跑完即可访问。
 
 在 `src/data/resources/` 新建 `xxx.md`：
 
@@ -175,23 +202,26 @@ summary: "一句话说明"
 
 | 字段 | 取值 | 作用 |
 | --- | --- | --- |
-| `nav` | 数组 | 顶栏导航文字与链接 |
+| `nav` | 数组 | 顶栏导航文字与链接（自定义页面勾了「加入导航」会自动追加在后面） |
 | `listStyle` | `rows` / `cards` | 文章列表是命令行行式还是卡片式 |
 | `tocPosition` | `right` / `hidden` | 文章目录位置（窄屏自动移到正文上方） |
 | `width` | 如 `76rem` | 全站内容宽度 |
 | `defaultTheme` | `dark` / `light` | 新访客的默认明暗（之后跟随访客手动切换） |
-| `accent` / `accentAlt` | 色值 | 暗色主题主色、辅助色 |
+| `accent` / `accentAlt` | 色值 | 暗色主题主色、辅助色（当前为香槟金 `#e4b863` + 月光蓝 `#7c9cc4`） |
 | `accentLight` / `accentAltLight` | 色值 | 亮色主题对应的两个色 |
 | `homeModules` | `intro,latest,resources,tags` | 首页模块顺序，可增删 |
 | `excerptLines` | 数字 | 卡片摘要行数 |
-| `showGrid` | `true` / `false` | 背景网格 |
+| `showGrid` | `true` / `false` | 背景网格（关掉后背景光仍在，玻璃才有东西可透） |
 
 ## 主题
 
-- 明暗两套变量都写在 `src/styles/global.css` 顶部，切换按钮在顶栏右侧，状态存 `localStorage`，首屏内联脚本防闪
-- 亮色主题是低眩光纸感配色，实测对比度：正文 11.33:1、摘要 6.22:1、小字 4.78:1、链接 6.34:1（WCAG AA 全部达标）
+暗色是**夜色玻璃拟态**：深蓝底 `#0b1322`，背景三团光（冷蓝主光、香槟金辅光、顶部环境光），面板用 `rgba(255,255,255,.085)` + `backdrop-filter: blur(28px)`，靠背景的光显出轮廓；香槟金只用在按钮、当前导航和关键数字，正文链接用月光蓝。
+
+- 明暗两套变量都在 `src/styles/global.css` 顶部，切换按钮在顶栏右侧，状态存 `localStorage`，首屏内联脚本防闪
+- 亮色回落到低眩光纸感（玻璃在浅底上会糊成一片），实测对比度：正文 11.33:1、摘要 6.22:1、小字 4.78:1、链接 6.34:1（WCAG AA 全部达标）
 - 平台徽章在亮色下单独一套深色值（6.6～8.6:1），避免浅色徽章在浅底上看不清
-- 代码块用 Shiki（`github-dark-dimmed`），样式由构建时内联，切换主题不改配色
+- 代码块用 Shiki（`github-dark-dimmed`），样式由构建时内联
+- 玻璃规则：一屏最多 3 块玻璃、面板里不再套面板；`prefers-reduced-motion` 下取消悬停位移
 
 ## 管理后台
 
@@ -199,11 +229,12 @@ summary: "一句话说明"
 npm run admin
 ```
 
-打开 http://127.0.0.1:7788（端口可用 `ADMIN_PORT` 改），四个页签：
+打开 http://127.0.0.1:7788（端口可用 `ADMIN_PORT` 改），五个页签：
 
 | 页签 | 能力 |
 | --- | --- |
 | 文章 | 新建 / 编辑 / 删除，Markdown 编辑 + 实时预览，草稿、置顶开关 |
+| 页面 | 新建 `/任意名字/` 页面，填路径、简介、排序、是否进顶栏，带模板正文与实时预览 |
 | 资源 | 网盘类型、链接、提取码、GitHub 仓库、状态、标签、简介的增删改 |
 | 站点设置 | 站名、简介、社交链接、列表样式、主题色、首页模块等，直接写回 `site.json` |
 | 发布 | 查看改动清单（git status）→ 一键 `add + commit + push` |
@@ -212,9 +243,11 @@ npm run admin
 
 | 方法 | 路径 | 作用 |
 | --- | --- | --- |
-| GET | `/api/state` | 文章 + 资源 + 站点配置 + git 状态 |
+| GET | `/api/state` | 文章 + 页面 + 资源 + 站点配置 + git 状态 |
 | POST | `/api/post` | 写入文章（`create: true` 时拒绝覆盖同名文件） |
 | DELETE | `/api/post?slug=` | 删除文章 |
+| POST | `/api/page` | 写入自定义页面，返回访问路径；与站点已有路径重名会 400 |
+| DELETE | `/api/page?slug=` | 删除页面（顶栏入口同步消失） |
 | POST | `/api/resource` | 写入资源 |
 | DELETE | `/api/resource?slug=` | 删除资源 |
 | POST | `/api/site` | 写回 `site.json` |
@@ -269,6 +302,10 @@ user.email = yidonghu1001@163.com
 **资源页的筛选没反应**
 
 筛选是纯前端脚本，检查浏览器控制台是否有报错；平台值必须是 `baidu / quark / aliyun / lanzou / github` 之一。
+
+**新建的 `/名字/` 页面访问是 404**
+
+三种常见原因：路径用了中文或空格（只允许字母、数字、`-`、`_`）；文件名撞上了站点已有路径（`posts`、`resources` 等）；只保存没推送——页面是构建时生成的，必须等 Actions 跑完。
 
 ## 尚未实现
 

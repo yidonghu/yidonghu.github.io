@@ -5,7 +5,7 @@
  * 启动：npm run admin  →  http://127.0.0.1:7788
  */
 import { createServer } from 'node:http';
-import { readFile, writeFile, readdir, unlink, stat } from 'node:fs/promises';
+import { readFile, writeFile, readdir, unlink, stat, mkdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -17,6 +17,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const POSTS_DIR = path.join(ROOT, 'src', 'data', 'posts');
 const RES_DIR = path.join(ROOT, 'src', 'data', 'resources');
+const PAGES_DIR = path.join(ROOT, 'src', 'data', 'pages');
 const SITE_FILE = path.join(ROOT, 'src', 'config', 'site.json');
 const APP_CONFIG_FILE = path.join(ROOT, 'app.config.json');
 const UI_FILE = path.join(HERE, 'ui', 'index.html');
@@ -32,6 +33,9 @@ function readLocalConfig() {
 const APP_CONFIG = readLocalConfig();
 const PORT = Number(process.env.ADMIN_PORT || APP_CONFIG?.local?.adminPort || 7788);
 const HOST = '127.0.0.1';
+
+/** 这些 slug 与站点静态路由重名，不能让自定义页面抢占 */
+const RESERVED_PAGE_SLUGS = new Set(['posts', 'resources', 'tags', 'archive', 'about', 'rss', '404', 'index']);
 
 /* ------------------------------ 工具 ------------------------------ */
 
@@ -166,13 +170,14 @@ async function handleApi(req, res, url) {
   const p = url.pathname;
 
   if (p === '/api/state' && req.method === 'GET') {
-    const [posts, resources, site, g] = await Promise.all([
+    const [posts, resources, pages, site, g] = await Promise.all([
       readCollection(POSTS_DIR),
       readCollection(RES_DIR),
+      readCollection(PAGES_DIR),
       readFile(SITE_FILE, 'utf8').then(JSON.parse),
       gitInfo(),
     ]);
-    return json(res, 200, { posts, resources, site, git: g, root: ROOT });
+    return json(res, 200, { posts, resources, pages, site, git: g, root: ROOT });
   }
 
   if (p === '/api/post' && req.method === 'POST') {
@@ -209,6 +214,29 @@ async function handleApi(req, res, url) {
     if (!slug) return json(res, 400, { error: 'slug 非法' });
     const file = path.join(RES_DIR, `${slug}.md`);
     if (!existsSync(file)) return json(res, 404, { error: '资源不存在' });
+    await unlink(file);
+    return json(res, 200, { ok: true });
+  }
+
+  if (p === '/api/page' && req.method === 'POST') {
+    const { slug, data, body, create } = await readBody(req);
+    const finalSlug = safeSlug(slug) ?? safeSlug(data?.title);
+    if (!finalSlug) return json(res, 400, { error: '路径只能包含字母、数字、连字符和下划线' });
+    if (RESERVED_PAGE_SLUGS.has(finalSlug)) {
+      return json(res, 400, { error: `「${finalSlug}」是站点已有路径，换一个名字` });
+    }
+    if (!existsSync(PAGES_DIR)) await mkdir(PAGES_DIR, { recursive: true });
+    const file = path.join(PAGES_DIR, `${finalSlug}.md`);
+    if (create && existsSync(file)) return json(res, 409, { error: `已存在 ${finalSlug}.md` });
+    await writeFile(file, toMd(data, body), 'utf8');
+    return json(res, 200, { ok: true, slug: finalSlug, path: `/${finalSlug}/` });
+  }
+
+  if (p === '/api/page' && req.method === 'DELETE') {
+    const slug = safeSlug(url.searchParams.get('slug'));
+    if (!slug) return json(res, 400, { error: 'slug 非法' });
+    const file = path.join(PAGES_DIR, `${slug}.md`);
+    if (!existsSync(file)) return json(res, 404, { error: '页面不存在' });
     await unlink(file);
     return json(res, 200, { ok: true });
   }

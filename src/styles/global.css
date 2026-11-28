@@ -22,15 +22,25 @@ body {
   color: var(--fg);
   background-color: var(--bg);
   background-image:
+    radial-gradient(1100px 640px at 84% -10%, var(--glow-1), transparent 62%),
+    radial-gradient(820px 560px at 4% 106%, var(--glow-2), transparent 66%),
+    radial-gradient(760px 460px at 34% 6%, var(--glow-3), transparent 64%),
     linear-gradient(to right, var(--line-soft) 1px, transparent 1px),
     linear-gradient(to bottom, var(--line-soft) 1px, transparent 1px);
-  background-size: 72px 72px;
-  background-attachment: fixed;
+  background-size: auto, auto, auto, 72px 72px, 72px 72px;
+  background-attachment: fixed, fixed, fixed, fixed, fixed;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
   -webkit-font-smoothing: antialiased;
 }
 
+/* 关掉网格时保留背景光，玻璃才有东西可透过 */
 body.no-grid {
-  background-image: none;
+  background-image:
+    radial-gradient(1100px 640px at 84% -10%, var(--glow-1), transparent 62%),
+    radial-gradient(820px 560px at 4% 106%, var(--glow-2), transparent 66%),
+    radial-gradient(760px 460px at 34% 6%, var(--glow-3), transparent 64%);
+  background-size: auto, auto, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat;
 }
 
 img {
@@ -53,25 +63,39 @@ a {
     ui-monospace, monospace;
   --sans: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 
-  --bg: #0b0d0f;
-  --bg-1: #101316;
-  --bg-2: #161b1f;
-  --line: #232b31;
-  --line-2: #313b44;
-  --line-soft: #171e23;
+  /* 夜色玻璃：深蓝底 + 半透明面板，颜色来自背后的光 */
+  --bg: #0b1322;
+  --bg-1: rgba(255, 255, 255, 0.085);
+  --bg-2: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-2: rgba(255, 255, 255, 0.24);
+  --line-soft: rgba(255, 255, 255, 0.07);
 
-  --fg: #c6ced6;
-  --fg-strong: #edf2f6;
-  --fg-dim: #8a949e;
-  --fg-mute: #5b646d;
+  --glass: rgba(255, 255, 255, 0.085);
+  --glass-strong: rgba(255, 255, 255, 0.13);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --glass-shadow: 0 18px 48px -18px rgba(2, 6, 14, 0.85), 0 2px 10px rgba(2, 6, 14, 0.35);
+  --glass-blur: blur(28px) saturate(150%);
 
-  --danger: #ff8578;
-  --radius: 4px;
+  /* 背景里的三团光：冷蓝主光 + 香槟金辅光 + 顶部环境光 */
+  --glow-1: rgba(58, 96, 148, 0.75);
+  --glow-2: rgba(228, 184, 99, 0.2);
+  --glow-3: rgba(120, 160, 210, 0.22);
+
+  --fg: #ccd6e3;
+  --fg-strong: #f3f6fb;
+  --fg-dim: #9dabbd;
+  --fg-mute: #7d8b9e;
+
+  --danger: #ff8f80;
+  --radius: 16px;
+  --radius-lg: 24px;
   --width: 76rem;
 }
 
 html[data-theme="light"] {
-  /* 低眩光纸感：背景压暗一档，文字对比度全部 ≥ 4.5:1 */
+  /* 亮色回到低眩光纸感：面板改实色，避免白玻璃糊成一片 */
   --bg: #e7e5dd;
   --bg-1: #f0eee7;
   --bg-2: #dcd8cd;
@@ -79,12 +103,24 @@ html[data-theme="light"] {
   --line-2: #ada694;
   --line-soft: #ded9cc;
 
+  --glass: #f0eee7;
+  --glass-strong: #f6f4ee;
+  --glass-line: #c2bcad;
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 10px 24px -16px rgba(60, 52, 34, 0.45);
+  --glass-blur: none;
+
+  --glow-1: rgba(120, 148, 186, 0.18);
+  --glow-2: rgba(228, 184, 99, 0.14);
+  --glow-3: rgba(255, 255, 255, 0.4);
+
   --fg: #262b2f;
   --fg-strong: #0e1216;
   --fg-dim: #4b5358;
   --fg-mute: #5c6469;
-
   --danger: #b4291a;
+  --radius: 14px;
+  --radius-lg: 18px;
 }
 
 /* ---------- 布局容器 ---------- */
@@ -1113,6 +1149,193 @@ html[data-theme="light"] .badge[data-platform="github"] {
   font-family: var(--mono);
   font-size: 13px;
   color: var(--fg-mute);
+}
+
+/* ============================================================
+   玻璃拟态层 —— 夜色里的光学
+   面板本身没有颜色，只透出背后的冷蓝与香槟金光
+   规则：一屏最多 3 块玻璃，面板内不再套面板
+   ============================================================ */
+
+/* 通用玻璃面板 */
+.site-head,
+.term,
+.toc,
+.search-box,
+.res-card,
+.post-card,
+.about-links a,
+.page-head {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+
+/* 顶栏：更薄的玻璃，滚动时内容会透出来 */
+.site-head {
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  border-bottom: 1px solid var(--glass-line);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -20px rgba(2, 6, 14, 0.9);
+}
+
+.term {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
+}
+
+.term-bar {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--glass-line);
+  color: var(--fg-dim);
+}
+
+.term-bar .dot {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--glass-line);
+}
+
+.toc,
+.search-box {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-line);
+}
+
+.about-links a,
+.res-card,
+.post-card {
+  border-radius: var(--radius);
+  border: 1px solid var(--glass-line);
+}
+
+/* 悬停：玻璃抬起来一点，光跟着走 */
+.res-card,
+.post-card,
+.about-links a {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s;
+}
+
+.res-card:hover,
+.post-card:hover,
+.about-links a:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--glass-line));
+  box-shadow: var(--glass-edge), 0 26px 60px -22px rgba(2, 6, 14, 0.95),
+    0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* 按钮：唯一上饱和色的元素，只在需要下手的地方出现 */
+.btn,
+.chip {
+  border-radius: 999px;
+  transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s, color 0.4s, transform 0.4s;
+}
+
+.btn {
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.btn.main {
+  background: var(--accent);
+  border-color: transparent;
+  color: #10151c;
+  font-weight: 600;
+}
+
+.btn.main:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--accent) 88%, white);
+}
+
+/* 自定义页面：标题与简介 */
+.breadcrumb {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--fg-mute);
+  margin-bottom: 1.2rem;
+}
+
+.breadcrumb a:hover {
+  color: var(--accent-2);
+}
+
+.page-head {
+  margin-bottom: 2rem;
+  padding: 1.5rem 1.6rem;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(20px, 3vw, 27px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--fg-strong);
+}
+
+.page-head .page-sub {
+  margin: 0.7rem 0 0;
+  color: var(--fg-dim);
+  font-size: 14.5px;
+}
+
+.page-head .post-meta {
+  margin-top: 0.9rem;
+}
+
+/* 正文链接用月光蓝，香槟金留给 CTA 与关键数字 */
+.prose a {
+  color: var(--accent-2);
+  text-decoration-color: color-mix(in srgb, var(--accent-2) 38%, transparent);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--accent-2);
+}
+
+.prose pre,
+.prose blockquote {
+  border-radius: var(--radius);
+}
+
+/* 亮色下玻璃退成实色纸面板，去掉发光描边 */
+html[data-theme="light"] .site-head {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  box-shadow: 0 8px 20px -18px rgba(60, 52, 34, 0.5);
+}
+
+html[data-theme="light"] .term,
+html[data-theme="light"] .page-head {
+  background: var(--glass-strong);
+}
+
+html[data-theme="light"] .res-card:hover,
+html[data-theme="light"] .post-card:hover,
+html[data-theme="light"] .about-links a:hover {
+  box-shadow: 0 14px 30px -22px rgba(60, 52, 34, 0.6);
+}
+
+/* 减弱动效时不抬升、不闪 */
+@media (prefers-reduced-motion: reduce) {
+  .res-card:hover,
+  .post-card:hover,
+  .about-links a:hover,
+  .btn.main:hover {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @media (max-width: 720px) {

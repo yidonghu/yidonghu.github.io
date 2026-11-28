@@ -1,5 +1,6 @@
 ---
 import { site, layout, cssVariables } from '../config/site';
+import { getAllPages } from '../lib/content';
 import '../styles/global.css';
 
 interface Props {
@@ -15,6 +16,12 @@ const path = Astro.url.pathname;
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href);
 const vars = cssVariables();
+
+/** 顶栏导航 = site.json 里的固定项 + 勾了「加入导航」的自定义页面 */
+const customNav = getAllPages()
+  .filter((p) => p.data.nav === true)
+  .map((p) => ({ href: `/${p.slug}/`, label: p.data.navLabel || p.data.title }));
+const navItems = [...site.nav, ...customNav];
 ---
 <!doctype html>
 <html lang="zh-CN" data-theme={layout.defaultTheme}>
@@ -44,7 +51,7 @@ const vars = cssVariables();
       <div class="shell head-inner">
         <a class="brand" href="/"><span class="tilde">~/</span>{site.title}<span class="cursor">_</span></a>
         <nav class="nav" aria-label="主导航">
-          {site.nav.map((item) => (
+          {navItems.map((item) => (
             <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
               {item.label}
             </a>
