@@ -222,6 +222,7 @@ summary: "一句话说明"
 - 平台徽章在亮色下单独一套深色值（6.6～8.6:1），避免浅色徽章在浅底上看不清
 - 代码块用 Shiki（`github-dark-dimmed`），样式由构建时内联
 - 玻璃规则：一屏最多 3 块玻璃、面板里不再套面板；`prefers-reduced-motion` 下取消悬停位移
+- 样式由 `build.inlineStylesheets: 'always'` **内联进每个页面**，不再依赖 `/_astro/*.css`：每次部署旧哈希文件会被删除，缓存里的旧 HTML 指向它就会变成整页无样式的裸页，内联后这条路彻底断掉
 
 ## 管理后台
 
@@ -285,7 +286,7 @@ user.email = yidonghu1001@163.com
 
 **首页白屏、样式全丢**
 
-`Settings → Pages` 的 Source 还停在 `Deploy from a branch`。改成 **GitHub Actions**。
+先 `Ctrl + Shift + R` 强刷一次。如果整页是没样式的一堆链接，说明浏览器缓存的是旧 HTML、引用的 `/_astro/xxx.css` 已被新部署删除——现在样式已内联进 HTML，不会再出现；仍遇到就清一次站点缓存。另外 `Settings → Pages` 的 Source 必须是 **GitHub Actions**（选 `Deploy from a branch` 会把 Astro 源码当 Jekyll 编译，结果必然白屏）。
 
 **构建出来的页数突然变少**
 

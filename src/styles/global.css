@@ -90,7 +90,6 @@ a {
 
   --danger: #ff8f80;
   --radius: 16px;
-  --radius-lg: 24px;
   --width: 76rem;
 }
 
@@ -120,7 +119,6 @@ html[data-theme="light"] {
   --fg-mute: #5c6469;
   --danger: #b4291a;
   --radius: 14px;
-  --radius-lg: 18px;
 }
 
 /* ---------- 布局容器 ---------- */
@@ -1164,8 +1162,7 @@ html[data-theme="light"] .badge[data-platform="github"] {
 .search-box,
 .res-card,
 .post-card,
-.about-links a,
-.page-head {
+.about-links a {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge), var(--glass-shadow);
@@ -1180,7 +1177,7 @@ html[data-theme="light"] .badge[data-platform="github"] {
 }
 
 .term {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   border: 1px solid var(--glass-line);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
 }
@@ -1198,7 +1195,7 @@ html[data-theme="light"] .badge[data-platform="github"] {
 
 .toc,
 .search-box {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   border: 1px solid var(--glass-line);
 }
 
@@ -1227,12 +1224,11 @@ html[data-theme="light"] .badge[data-platform="github"] {
     0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-/* 按钮：唯一上饱和色的元素，只在需要下手的地方出现 */
+/* 按钮与筛选：统一圆角，不做胶囊 */
 .btn,
 .chip {
-  border-radius: 999px;
-  transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.4s, color 0.4s, transform 0.4s;
+  border-radius: var(--radius);
+  transition: background-color 0.3s ease, border-color 0.3s, color 0.3s;
 }
 
 .btn {
@@ -1252,45 +1248,6 @@ html[data-theme="light"] .badge[data-platform="github"] {
 .btn.main:hover {
   transform: translateY(-1px);
   background: color-mix(in srgb, var(--accent) 88%, white);
-}
-
-/* 自定义页面：标题与简介 */
-.breadcrumb {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--fg-mute);
-  margin-bottom: 1.2rem;
-}
-
-.breadcrumb a:hover {
-  color: var(--accent-2);
-}
-
-.page-head {
-  margin-bottom: 2rem;
-  padding: 1.5rem 1.6rem;
-  border: 1px solid var(--glass-line);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
-}
-
-.page-head h1 {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: clamp(20px, 3vw, 27px);
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  color: var(--fg-strong);
-}
-
-.page-head .page-sub {
-  margin: 0.7rem 0 0;
-  color: var(--fg-dim);
-  font-size: 14.5px;
-}
-
-.page-head .post-meta {
-  margin-top: 0.9rem;
 }
 
 /* 正文链接用月光蓝，香槟金留给 CTA 与关键数字 */
@@ -1314,8 +1271,7 @@ html[data-theme="light"] .site-head {
   box-shadow: 0 8px 20px -18px rgba(60, 52, 34, 0.5);
 }
 
-html[data-theme="light"] .term,
-html[data-theme="light"] .page-head {
+html[data-theme="light"] .term {
   background: var(--glass-strong);
 }
 

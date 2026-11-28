@@ -15,16 +15,14 @@ const hasBody = page.body.trim().length > 0;
     <a href="/">~/首页</a> / <span>{page.slug}</span>
   </div>
 
-  <header class="page-head">
+  <header class="post-head">
     <h1>{data.title}</h1>
-    {data.description && <p class="page-sub">{data.description}</p>}
-    {(data.updated || data.nav) && (
-      <div class="post-meta">
-        {data.updated && <span>更新于 {formatDate(data.updated)}</span>}
-        {data.updated && data.nav && <span class="sep">·</span>}
-        {data.nav && <span>已加入顶栏导航</span>}
-      </div>
-    )}
+    <div class="post-meta">
+      {data.updated && <span>更新于 {formatDate(data.updated)}</span>}
+      {data.updated && data.nav && <span class="sep">·</span>}
+      {data.nav && <span>已加入顶栏导航</span>}
+      {data.description && <><span class="sep">·</span><span>{data.description}</span></>}
+    </div>
   </header>
 
   <article class="prose">
