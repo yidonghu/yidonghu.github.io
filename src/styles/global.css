@@ -94,31 +94,31 @@ a {
 }
 
 html[data-theme="light"] {
-  /* 亮色回到低眩光纸感：面板改实色，避免白玻璃糊成一片 */
-  --bg: #e7e5dd;
-  --bg-1: #f0eee7;
-  --bg-2: #dcd8cd;
-  --line: #c2bcad;
-  --line-2: #ada694;
-  --line-soft: #ded9cc;
+  /* 亮色也是玻璃：米白底 + 磨砂白面板，与暗色同一套材质语言 */
+  --bg: #eae9e2;
+  --bg-1: rgba(255, 255, 255, 0.6);
+  --bg-2: rgba(255, 255, 255, 0.82);
+  --line: rgba(32, 40, 50, 0.14);
+  --line-2: rgba(32, 40, 50, 0.26);
+  --line-soft: rgba(32, 40, 50, 0.08);
 
-  --glass: #f0eee7;
-  --glass-strong: #f6f4ee;
-  --glass-line: #c2bcad;
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --glass-shadow: 0 10px 24px -16px rgba(60, 52, 34, 0.45);
-  --glass-blur: none;
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.82);
+  --glass-line: rgba(255, 255, 255, 0.92);
+  --glass-edge: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(32, 40, 50, 0.05);
+  --glass-shadow: 0 16px 40px -20px rgba(60, 56, 40, 0.35), 0 2px 8px rgba(60, 56, 40, 0.08);
+  --glass-blur: blur(24px) saturate(150%);
 
-  --glow-1: rgba(120, 148, 186, 0.18);
-  --glow-2: rgba(228, 184, 99, 0.14);
-  --glow-3: rgba(255, 255, 255, 0.4);
+  --glow-1: rgba(120, 150, 195, 0.5);
+  --glow-2: rgba(228, 184, 99, 0.35);
+  --glow-3: rgba(255, 255, 255, 0.85);
 
-  --fg: #262b2f;
-  --fg-strong: #0e1216;
-  --fg-dim: #4b5358;
-  --fg-mute: #5c6469;
+  --fg: #23282e;
+  --fg-strong: #101419;
+  --fg-dim: #4b535a;
+  --fg-mute: #5c646b;
   --danger: #b4291a;
-  --radius: 14px;
+  --radius: 16px;
 }
 
 /* ---------- 布局容器 ---------- */
@@ -275,8 +275,15 @@ html[data-theme="light"] {
 }
 
 .cmd {
-  margin: 0;
+  margin: 1.05rem 0 0.2rem;
   color: var(--fg-strong);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  opacity: 0.92;
+}
+
+.cmd:first-child {
+  margin-top: 0;
 }
 
 .prompt {
@@ -286,7 +293,7 @@ html[data-theme="light"] {
 }
 
 .out {
-  margin: 0 0 0.85rem 1.05rem;
+  margin: 0 0 0.6rem;
   color: var(--fg-dim);
   font-family: var(--sans);
   font-size: 15px;
@@ -349,17 +356,63 @@ h2.block-title {
 }
 
 .post-row {
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: 0.85rem;
-  padding: 0.72rem 0.35rem;
+  padding: 0.78rem 0.9rem;
   border-bottom: 1px solid var(--line-soft);
+  border-radius: 10px;
   font-size: 15px;
-  transition: background 0.15s;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+/* 左侧竖条随悬停长出来 */
+.post-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 玻璃反光：悬停时一道柔光斜着扫过整行 */
+.post-row::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 34%,
+    color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.22)) 46%,
+    transparent 58%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .post-row:hover {
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  background-color: var(--glass-strong);
+  box-shadow: var(--glass-edge), 0 14px 30px -22px rgba(2, 6, 14, 0.9);
+  transform: translateX(2px);
+}
+
+.post-row:hover::before {
+  height: 62%;
+}
+
+.post-row:hover::after {
+  transform: translateX(130%);
 }
 
 .post-date {
@@ -1267,12 +1320,12 @@ html[data-theme="light"] .badge[data-platform="github"] {
 
 /* 亮色下玻璃退成实色纸面板，去掉发光描边 */
 html[data-theme="light"] .site-head {
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  box-shadow: 0 8px 20px -18px rgba(60, 52, 34, 0.5);
+  background: color-mix(in srgb, #f8f7f2 74%, transparent);
+  box-shadow: 0 1px 0 #ffffff, 0 10px 26px -20px rgba(60, 56, 40, 0.4);
 }
 
 html[data-theme="light"] .term {
-  background: var(--glass-strong);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
 }
 
 html[data-theme="light"] .res-card:hover,

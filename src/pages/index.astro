@@ -23,24 +23,24 @@ const modules = site.layout.homeModules;
             <span class="term-title">~ 首页</span>
           </div>
           <div class="term-body">
-            <p class="cmd"><span class="prompt">$</span>我是谁</p>
+            <p class="cmd">我是谁</p>
             <p class="out"><strong>{site.title}</strong> —— {site.tagline}。这里放长一点的技术笔记，也放一些剪视频时顺手整理的资料。</p>
 
-            <p class="cmd"><span class="prompt">$</span>联系方式</p>
+            <p class="cmd">联系方式</p>
             <p class="out">
               <span class="hl">GitHub</span> {site.github.replace('https://', '')} ·
               <span class="hl">B站</span> {site.bilibili.replace('https://', '')} ·
               <span class="hl">邮箱</span> {site.email}
             </p>
 
-            <p class="cmd"><span class="prompt">$</span>站点统计</p>
+            <p class="cmd">站点统计</p>
             <p class="out">
               文章 <span class="hl">{posts.length}</span>
               &nbsp;·&nbsp; 资源 <span class="hl">{resources.length}</span>
               &nbsp;·&nbsp; 标签 <span class="hl">{tags.length}</span>
               &nbsp;·&nbsp; 始于 <span class="hl">{site.since}</span>
             </p>
-            <p class="cmd"><span class="prompt">$</span><span class="cursor" style="color:inherit">▌</span></p>
+            
           </div>
         </section>
       )}
@@ -48,7 +48,7 @@ const modules = site.layout.homeModules;
       {mod === 'latest' && (
         <section>
           <div class="section-head">
-            <span class="label">$ 列出 文章 --按时间</span>
+            <span class="label">文章</span>
             <span class="line"></span>
             <a class="more" href="/posts">全部 →</a>
           </div>
@@ -57,7 +57,7 @@ const modules = site.layout.homeModules;
               {latest.map((p) => <PostCard slug={p.slug} data={p.data} />)}
             </div>
           ) : (
-            <p class="empty">// 暂无文章，先写第一篇吧</p>
+            <p class="empty">还没有文章，先写一篇吧</p>
           )}
         </section>
       )}
@@ -65,7 +65,7 @@ const modules = site.layout.homeModules;
       {mod === 'resources' && (
         <section>
           <div class="section-head">
-            <span class="label">$ 列出 资源</span>
+            <span class="label">资源分享</span>
             <span class="line"></span>
             <a class="more" href="/resources">全部 →</a>
           </div>
@@ -74,7 +74,7 @@ const modules = site.layout.homeModules;
               {latestResources.map((r) => <ResourceCard slug={r.slug} data={r.data} />)}
             </div>
           ) : (
-            <p class="empty">// 资源区还空着</p>
+            <p class="empty">资源区还空着</p>
           )}
         </section>
       )}
@@ -82,7 +82,7 @@ const modules = site.layout.homeModules;
       {mod === 'tags' && (
         <section>
           <div class="section-head">
-            <span class="label">$ 列出 标签</span>
+            <span class="label">标签</span>
             <span class="line"></span>
             <a class="more" href="/tags">全部 →</a>
           </div>

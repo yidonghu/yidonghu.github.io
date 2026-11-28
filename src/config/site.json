@@ -8,19 +8,19 @@
   "since": "2026",
   "nav": [
     {
-      "label": "./文章",
+      "label": "文章",
       "href": "/posts"
     },
     {
-      "label": "./归档",
+      "label": "归档",
       "href": "/archive"
     },
     {
-      "label": "./资源",
+      "label": "资源",
       "href": "/resources"
     },
     {
-      "label": "./关于",
+      "label": "关于",
       "href": "/about"
     }
   ],

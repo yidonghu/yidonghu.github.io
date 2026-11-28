@@ -49,7 +49,7 @@ const navItems = [...site.nav, ...customNav];
   <body class:list={[layout.showGrid ? '' : 'no-grid']}>
     <header class="site-head">
       <div class="shell head-inner">
-        <a class="brand" href="/"><span class="tilde">~/</span>{site.title}<span class="cursor">_</span></a>
+        <a class="brand" href="/">{site.title}</a>
         <nav class="nav" aria-label="主导航">
           {navItems.map((item) => (
             <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
