@@ -1064,10 +1064,13 @@ html[data-theme="light"] .badge[data-platform="github"] {
   align-items: center;
   gap: 0.6rem;
   margin: 1.6rem 0 0;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-1);
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 10px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
   font-family: var(--mono);
   font-size: 13px;
 }
@@ -1248,7 +1251,7 @@ html[data-theme="light"] .badge[data-platform="github"] {
 
 .toc,
 .search-box {
-  border-radius: var(--radius);
+  border-radius: 10px;
   border: 1px solid var(--glass-line);
 }
 
