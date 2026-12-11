@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagPill from '../../components/TagPill.astro';
+import { getAllGames } from '../../lib/games';
+import { formatDate } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return getAllGames().map((g) => ({ params: { slug: g.slug }, props: { game: g } }));
+}
+
+const { game } = Astro.props;
+const tags: string[] = Array.isArray(game.data.tags) ? game.data.tags : [];
+const playable = typeof game.data.playable === 'string' ? game.data.playable : '';
+---
+
+<BaseLayout title={game.data.title} description={game.data.summary} kind="article">
+  <div class="breadcrumb">
+    <a href="/game">游戏</a> / <span>{game.slug}.md</span>
+  </div>
+
+  <header class="post-head">
+    <h1>{game.data.title}</h1>
+    <div class="post-meta">
+      {game.data.updated && <span>更新于 {formatDate(game.data.updated)}</span>}
+      {tags.length > 0 && <><span class="sep">·</span>{tags.map((t) => <TagPill tag={t} />)}</>}
+    </div>
+  </header>
+
+  {playable && (
+    <p class="play-line">
+      <a class="btn btn-main" href={playable}>开始玩 →</a>
+      <span class="hint">不用下载，浏览器里直接开</span>
+    </p>
+  )}
+
+  <article class="prose">
+    <game.Content />
+  </article>
+
+  <nav class="post-nav">
+    <a href="/game">
+      <span class="dir">← 返回</span>
+      <span class="ttl">游戏列表</span>
+    </a>
+  </nav>
+</BaseLayout>
+
+<style>
+  .play-line {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 0 2rem;
+  }
+
+  .hint {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg-mute);
+  }
+</style>

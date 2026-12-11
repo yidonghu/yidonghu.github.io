@@ -1,0 +1,564 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="奶龙接饼干" description="一个用原生 JavaScript 写的接饼干小游戏，浏览器里直接玩。">
+  <div class="breadcrumb">
+    <a href="/game">游戏</a> / <span>奶龙接饼干</span>
+  </div>
+
+  <header class="post-head">
+    <h1>奶龙接饼干</h1>
+    <div class="post-meta">
+      <span>原生 JS · Canvas</span>
+      <span class="sep">·</span>
+      <span>鼠标 / 键盘 / 触屏</span>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="hud">
+      <div class="hud-item"><span class="k">分数</span><b id="score">0</b></div>
+      <div class="hud-item"><span class="k">最高</span><b id="best">0</b></div>
+      <div class="hud-item"><span class="k">等级</span><b id="level">1</b></div>
+      <div class="hud-item"><span class="k">生命</span><b id="lives">♥♥♥</b></div>
+    </div>
+
+    <div class="board">
+      <canvas id="game" width="760" height="400" aria-label="奶龙接饼干游戏画面"></canvas>
+
+      <div class="layer" id="start-layer">
+        <p class="ttl">奶龙饿了</p>
+        <p class="desc">左右移动，接住天上掉下来的饼干<br />鼠标移动 · ← → · 手指滑动</p>
+        <button class="btn btn-main" id="start-btn" type="button">开始</button>
+      </div>
+
+      <div class="layer" id="over-layer" hidden>
+        <p class="ttl">掉完了</p>
+        <p class="desc">本局 <b id="final-score">0</b> 分 · 最高 <b id="final-best">0</b></p>
+        <button class="btn btn-main" id="again-btn" type="button">再来一局</button>
+      </div>
+    </div>
+
+    <p class="tips">
+      接住一块 +10 分，漏掉一块掉一颗心。分数每涨 100，饼干掉得更快一点。最高分存在这台设备的浏览器里。
+    </p>
+  </div>
+
+  <nav class="post-nav">
+    <a href="/game">
+      <span class="dir">← 返回</span>
+      <span class="ttl">游戏列表</span>
+    </a>
+    <a href="/game/nailong/" style="text-align:right">
+      <span class="dir">说明 →</span>
+      <span class="ttl">奶龙接饼干</span>
+    </a>
+  </nav>
+</BaseLayout>
+
+<style>
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .hud-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+    border: 1px solid var(--glass-line);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .hud-item .k {
+    color: var(--fg-mute);
+  }
+
+  .hud-item b {
+    color: var(--fg-strong);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .hud-item b.hearts {
+    color: var(--danger);
+  }
+
+  .board {
+    position: relative;
+    border-radius: var(--radius);
+    border: 1px solid var(--glass-line);
+    background: var(--glass);
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    overflow: hidden;
+  }
+
+  canvas#game {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 760 / 400;
+    touch-action: none;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    text-align: center;
+    background: color-mix(in srgb, var(--bg) 62%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .layer[hidden] {
+    display: none;
+  }
+
+  .layer .ttl {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--fg-strong);
+    letter-spacing: -0.01em;
+  }
+
+  .layer .desc {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--fg-dim);
+  }
+
+  .layer .desc b {
+    color: var(--accent);
+  }
+
+  .tips {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--fg-mute);
+  }
+</style>
+
+<script>
+  const cv = document.getElementById('game') as HTMLCanvasElement | null;
+
+  if (cv) {
+    const ctx = cv.getContext('2d')!;
+    const W = 760;
+    const H = 400;
+    const GROUND = H - 58;
+    const HEAD_TOP = 198;
+    const CATCH_Y = HEAD_TOP + 12;
+    const HALF = 46;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const el = {
+      score: document.getElementById('score')!,
+      best: document.getElementById('best')!,
+      level: document.getElementById('level')!,
+      lives: document.getElementById('lives')!,
+      start: document.getElementById('start-layer')!,
+      over: document.getElementById('over-layer')!,
+      finalScore: document.getElementById('final-score')!,
+      finalBest: document.getElementById('final-best')!,
+      startBtn: document.getElementById('start-btn')!,
+      againBtn: document.getElementById('again-btn')!,
+    };
+
+    const BEST_KEY = 'game:nailong:best';
+
+    type Cookie = { x: number; y: number; vy: number; r: number; rot: number; vr: number; passed: boolean };
+    type Pop = { x: number; y: number; life: number; text: string };
+
+    let state: 'ready' | 'playing' | 'over' = 'ready';
+    let score = 0;
+    let lives = 3;
+    let spawnTimer = 0;
+    let squash = 0;
+    let time = 0;
+    let last = 0;
+    let best = 0;
+    let shake = 0;
+
+    const player = { x: W / 2, target: W / 2 };
+    const cookies: Cookie[] = [];
+    const pops: Pop[] = [];
+    const keys = new Set<string>();
+
+    try {
+      best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+    } catch {
+      best = 0;
+    }
+
+    el.best.textContent = String(best);
+
+    function paintHud() {
+      el.score.textContent = String(score);
+      el.best.textContent = String(Math.max(best, score));
+      el.level.textContent = String(1 + Math.floor(score / 100));
+      el.lives.textContent = lives > 0 ? '♥'.repeat(lives) : '—';
+      el.lives.className = 'hearts';
+    }
+
+    function reset() {
+      score = 0;
+      lives = 3;
+      spawnTimer = 0.4;
+      squash = 0;
+      shake = 0;
+      time = 0;
+      cookies.length = 0;
+      pops.length = 0;
+      player.x = W / 2;
+      player.target = W / 2;
+      paintHud();
+    }
+
+    function startGame() {
+      reset();
+      state = 'playing';
+      el.start.hidden = true;
+      el.over.hidden = true;
+      last = 0;
+      requestAnimationFrame(frame);
+    }
+
+    function endGame() {
+      state = 'over';
+      if (score > best) {
+        best = score;
+        try {
+          localStorage.setItem(BEST_KEY, String(best));
+        } catch {}
+      }
+      el.finalScore.textContent = String(score);
+      el.finalBest.textContent = String(best);
+      el.over.hidden = false;
+      paintHud();
+    }
+
+    function spawn() {
+      const r = 12;
+      cookies.push({
+        x: 60 + Math.random() * (W - 120),
+        y: -20,
+        vy: 150 + Math.min(score * 1.8, 430) + Math.random() * 30,
+        r,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 3,
+        passed: false,
+      });
+    }
+
+    function update(dt: number) {
+      time += dt;
+      if (state !== 'playing') return;
+
+      const move = 560;
+      if (keys.has('arrowleft') || keys.has('a')) player.target -= move * dt;
+      if (keys.has('arrowright') || keys.has('d')) player.target += move * dt;
+      player.target = Math.max(HALF, Math.min(W - HALF, player.target));
+      player.x += (player.target - player.x) * Math.min(1, dt * 16);
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawn();
+        spawnTimer = Math.max(0.34, 0.9 - score / 1500);
+      }
+
+      for (let i = cookies.length - 1; i >= 0; i--) {
+        const c = cookies[i];
+        c.y += c.vy * dt;
+        c.rot += c.vr * dt;
+
+        // 饼干嘴部碰到判定线：接住；没接住就标记为已越过，之后不再判定
+        if (!c.passed && c.y + c.r >= CATCH_Y) {
+          if (Math.abs(c.x - player.x) <= HALF) {
+            cookies.splice(i, 1);
+            score += 10;
+            squash = 0.85;
+            pops.push({ x: c.x, y: CATCH_Y - 10, life: 0.7, text: '+10' });
+            paintHud();
+            continue;
+          }
+          c.passed = true;
+        }
+
+        if (c.y - c.r > H + 30) {
+          cookies.splice(i, 1);
+          lives -= 1;
+          shake = 8;
+          paintHud();
+          if (lives <= 0) {
+            endGame();
+            return;
+          }
+        }
+      }
+
+      for (let i = pops.length - 1; i >= 0; i--) {
+        pops[i].y -= 42 * dt;
+        pops[i].life -= dt;
+        if (pops[i].life <= 0) pops.splice(i, 1);
+      }
+
+      squash = Math.max(0, squash - dt * 4);
+      shake = Math.max(0, shake - dt * 26);
+    }
+
+    function ellipse(x: number, y: number, rx: number, ry: number, fill: string) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    function drawCookie(c: Cookie) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      // 饼干主体
+      const g = ctx.createRadialGradient(-c.r * 0.3, -c.r * 0.35, 1, 0, 0, c.r * 1.15);
+      g.addColorStop(0, '#e8b877');
+      g.addColorStop(1, '#b57a41');
+      ctx.beginPath();
+      ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(90,55,25,.55)';
+      ctx.stroke();
+      // 巧克力豆
+      ctx.fillStyle = '#5a3a20';
+      const dots: Array<[number, number, number]> = [
+        [-0.35, -0.2, 1.6],
+        [0.28, -0.32, 1.4],
+        [0.1, 0.34, 1.5],
+        [-0.3, 0.3, 1.2],
+      ];
+      for (const [dx, dy, r] of dots) {
+        ctx.beginPath();
+        ctx.arc(dx * c.r, dy * c.r, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawNailong(px: number) {
+      const sq = squash;
+      const bodyH = 78 * (1 - sq * 0.14);
+      const bodyW = 62 * (1 + sq * 0.1);
+      const headR = 40;
+      const headY = GROUND - bodyH - headR + 8;
+      const sway = Math.sin(time * 6) * 1.2;
+
+      ctx.save();
+      ctx.translate(px, 0);
+
+      // 地面影子
+      ellipse(0, GROUND + 4, 54, 9, 'rgba(0,0,0,.3)');
+
+      // 脚
+      ellipse(-20, GROUND - 4, 13, 8, '#e2a92f');
+      ellipse(20, GROUND - 4, 13, 8, '#e2a92f');
+
+      // 身体
+      const bg = ctx.createLinearGradient(0, GROUND - bodyH, 0, GROUND);
+      bg.addColorStop(0, '#ffd85e');
+      bg.addColorStop(1, '#f2b52c');
+      ctx.beginPath();
+      ctx.ellipse(0, GROUND - bodyH / 2 - 4, bodyW / 2, bodyH / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+
+      // 肚子
+      ellipse(0, GROUND - bodyH * 0.42, bodyW / 3.4, bodyH / 3.4, '#ffe9a8');
+
+      // 手
+      ellipse(-bodyW / 2 - 1 + sway, GROUND - bodyH * 0.66, 10, 13, '#f8c63c');
+      ellipse(bodyW / 2 + 1 - sway, GROUND - bodyH * 0.66, 10, 13, '#f8c63c');
+
+      // 头
+      const hg = ctx.createLinearGradient(0, headY - headR, 0, headY + headR);
+      hg.addColorStop(0, '#ffe27a');
+      hg.addColorStop(1, '#f7bf33');
+      ctx.beginPath();
+      ctx.ellipse(0, headY, headR, headR * 0.95, 0, 0, Math.PI * 2);
+      ctx.fillStyle = hg;
+      ctx.fill();
+
+      // 眼睛
+      const eyeY = headY - 4;
+      for (const dir of [-1, 1]) {
+        const ex = dir * 15;
+        ctx.beginPath();
+        ctx.arc(ex, eyeY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ex + Math.max(-3, Math.min(3, (player.target - px) * 0.03)), eyeY + 1, 6.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#2f7d4a';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ex + Math.max(-3, Math.min(3, (player.target - px) * 0.03)), eyeY + 1, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#141b12';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ex - 2, eyeY - 3, 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+
+      // 嘴
+      ctx.beginPath();
+      ctx.ellipse(0, headY + 15, 4.2, 5.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#3a2a12';
+      ctx.fill();
+
+      // 腮红
+      ellipse(-25, headY + 10, 6, 4, 'rgba(255,150,120,.55)');
+      ellipse(25, headY + 10, 6, 4, 'rgba(255,150,120,.55)');
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const css = getComputedStyle(document.documentElement);
+      const accent = css.getPropertyValue('--accent').trim() || '#e4b863';
+      const fg = css.getPropertyValue('--fg-dim').trim() || '#9dabbd';
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 背景
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, 'rgba(255,255,255,0.02)');
+      bg.addColorStop(1, 'rgba(0,0,0,0.16)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+      // 地板线
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND + 14);
+      ctx.lineTo(W, GROUND + 14);
+      ctx.strokeStyle = 'rgba(255,255,255,.1)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      for (const c of cookies) drawCookie(c);
+
+      // 接住提示线（只在刚开局时淡出）
+      if (score === 0 && state === 'playing') {
+        ctx.save();
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath();
+        ctx.moveTo(0, CATCH_Y);
+        ctx.lineTo(W, CATCH_Y);
+        ctx.strokeStyle = 'rgba(255,255,255,.12)';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawNailong(player.x);
+
+      // +10 飘字
+      for (const p of pops) {
+        ctx.globalAlpha = Math.max(0, p.life / 0.7);
+        ctx.fillStyle = accent;
+        ctx.font = '600 16px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+
+      // 左下角提示
+      if (state === 'ready') {
+        ctx.fillStyle = fg;
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('按空格或点开始', 16, H - 16);
+      }
+    }
+
+    function frame(ts: number) {
+      if (state !== 'playing' && state !== 'over') return;
+      if (!last) last = ts;
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+      update(dt);
+      draw();
+      if (state === 'playing') requestAnimationFrame(frame);
+    }
+
+    function toCanvasX(clientX: number) {
+      const rect = cv!.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * W;
+    }
+
+    cv.addEventListener('pointermove', (e) => {
+      if (state !== 'playing') return;
+      player.target = Math.max(HALF, Math.min(W - HALF, toCanvasX(e.clientX)));
+    });
+
+    cv.addEventListener('pointerdown', (e) => {
+      if (state !== 'playing') return;
+      player.target = Math.max(HALF, Math.min(W - HALF, toCanvasX(e.clientX)));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (['arrowleft', 'arrowright', 'a', 'd'].includes(k)) {
+        keys.add(k);
+        if (state === 'playing') e.preventDefault();
+      }
+      if (k === ' ' || k === 'enter') {
+        if (state !== 'playing') {
+          e.preventDefault();
+          startGame();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys.delete(e.key.toLowerCase());
+    });
+
+    el.startBtn.addEventListener('click', startGame);
+    el.againBtn.addEventListener('click', startGame);
+
+    paintHud();
+    draw();
+  }
+</script>

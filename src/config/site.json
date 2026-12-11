@@ -20,6 +20,10 @@
       "href": "/resources"
     },
     {
+      "label": "游戏",
+      "href": "/game"
+    },
+    {
       "label": "关于",
       "href": "/about"
     }

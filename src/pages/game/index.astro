@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllGames } from '../../lib/games';
+import { formatDate } from '../../lib/content';
+
+const games = getAllGames();
+---
+
+<BaseLayout title="游戏" description="自己写的小游戏，以及一些相关的记录。">
+  <div class="section-head" style="margin-top:0">
+    <span class="label">游戏</span>
+    <span class="line"></span>
+  </div>
+
+  <div class="game-grid">
+    {games.map((g, i) => (
+      <article class="game-card">
+        <div class="gc-top">
+          <span class="gc-index">{String(i + 1).padStart(2, '0')}</span>
+          <span class="gc-kind">{g.data.playable ? '可玩' : '记录'}</span>
+        </div>
+
+        <h2 class="gc-title">
+          <a href={g.data.playable ?? `/game/${g.slug}/`}>{g.data.title}</a>
+        </h2>
+
+        {g.data.summary && <p class="gc-sum">{g.data.summary}</p>}
+
+        <div class="gc-foot">
+          <span class="gc-date">{g.data.updated ? formatDate(g.data.updated) : ''}</span>
+          <div class="gc-actions">
+            {g.data.playable && (
+              <a class="btn btn-main" href={g.data.playable}>开始玩</a>
+            )}
+            <a class="btn btn-ghost" href={`/game/${g.slug}/`}>详情</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  {games.length === 0 && <p class="gc-empty">还没有游戏，去 src\data\games\ 放一个 md 吧。</p>}
+</BaseLayout>
+
+<style>
+  .game-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  }
+
+  .game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.25rem 1.35rem 1.1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--glass-line);
+    background: var(--glass);
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    overflow: hidden;
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .game-card:hover {
+    background: var(--glass-strong);
+    border-color: var(--line-2);
+    transform: translateY(-2px);
+  }
+
+  .game-card:hover::before {
+    opacity: 1;
+  }
+
+  .gc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--fg-mute);
+  }
+
+  .gc-kind {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-line);
+    color: var(--fg-dim);
+  }
+
+  .gc-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--fg-strong);
+  }
+
+  .gc-title a {
+    color: inherit;
+  }
+
+  .gc-title a:hover {
+    color: var(--accent);
+  }
+
+  .gc-sum {
+    margin: 0;
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--fg-dim);
+  }
+
+  .gc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .gc-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-mute);
+  }
+
+  .gc-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .gc-empty {
+    color: var(--fg-mute);
+  }
+</style>
