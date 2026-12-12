@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="待办" description="本地保存的待办清单">
+  <h1>待办</h1>
+  <form id="f" class="row">
+    <input id="text" class="input" placeholder="写点什么" autocomplete="off" />
+    <button class="btn btn-main" type="submit">加</button>
+  </form>
+  <ul id="list" class="list"></ul>
+</BaseLayout>
+
+<style>
+  .row { display: flex; gap: .6rem; margin: 1rem 0; }
+  .input { flex: 1; padding: .55rem .8rem; border-radius: 10px; border: 1px solid var(--glass-line); background: var(--glass); color: var(--fg); }
+  .list { list-style: none; padding: 0; }
+  .list :global(li) { display: flex; justify-content: space-between; padding: .55rem .8rem; margin-bottom: .4rem; border-radius: 10px; border: 1px solid var(--glass-line); background: var(--glass); }
+  .list :global(li.done span) { text-decoration: line-through; color: var(--fg-mute); }
+  .list :global(li button) { border: 0; background: transparent; color: var(--fg-mute); font-size: 15px; line-height: 1; padding: 0 .25rem; cursor: pointer; }
+  .list :global(li button:hover) { color: var(--danger); }
+</style>
+
+<script>
+  const KEY = 'demo:todo';
+  const form = document.getElementById('f') as HTMLFormElement;
+  const input = document.getElementById('text') as HTMLInputElement;
+  const list = document.getElementById('list')!;
+  let items: Array<{ t: string; d: boolean }> = [];
+  try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { items = []; }
+
+  const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+
+  function render() {
+    list.innerHTML = '';
+    items.forEach((it, i) => {
+      const li = document.createElement('li');
+      if (it.d) li.className = 'done';
+      const span = document.createElement('span');
+      span.textContent = it.t;
+      const del = document.createElement('button');
+      del.textContent = '×';
+      del.type = 'button';
+      del.addEventListener('click', () => { items.splice(i, 1); save(); render(); });
+      li.append(span, del);
+      li.addEventListener('click', (e) => {
+        if (e.target === del) return;
+        it.d = !it.d; save(); render();
+      });
+      list.append(li);
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    items.push({ t: input.value.trim(), d: false });
+    input.value = '';
+    save(); render();
+  });
+
+  render();
+</script>
