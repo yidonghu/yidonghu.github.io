@@ -2,13 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="奶龙接饼干" description="一个用原生 JavaScript 写的接饼干小游戏，浏览器里直接玩。">
+<BaseLayout title="奶蛙接饼干" description="一个用原生 JavaScript 写的接饼干小游戏，浏览器里直接玩。">
   <div class="breadcrumb">
-    <a href="/game">游戏</a> / <span>奶龙接饼干</span>
+    <a href="/game">游戏</a> / <span>奶蛙接饼干</span>
   </div>
 
   <header class="post-head">
-    <h1>奶龙接饼干</h1>
+    <h1>奶蛙接饼干</h1>
     <div class="post-meta">
       <span>原生 JS · Canvas</span>
       <span class="sep">·</span>
@@ -25,10 +25,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </div>
 
     <div class="board">
-      <canvas id="game" width="760" height="400" aria-label="奶龙接饼干游戏画面"></canvas>
+      <canvas id="game" width="760" height="400" aria-label="奶蛙接饼干游戏画面"></canvas>
 
       <div class="layer" id="start-layer">
-        <p class="ttl">奶龙饿了</p>
+        <p class="ttl">奶蛙饿了</p>
         <p class="desc">左右移动，接住天上掉下来的饼干<br />鼠标移动 · ← → · 手指滑动</p>
         <button class="btn btn-main" id="start-btn" type="button">开始</button>
       </div>
@@ -50,9 +50,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <span class="dir">← 返回</span>
       <span class="ttl">游戏列表</span>
     </a>
-    <a href="/game/nailong/" style="text-align:right">
+    <a href="/game/naiwa/" style="text-align:right">
       <span class="dir">说明 →</span>
-      <span class="ttl">奶龙接饼干</span>
+      <span class="ttl">奶蛙接饼干</span>
     </a>
   </nav>
 </BaseLayout>
@@ -170,9 +170,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     const W = 760;
     const H = 400;
     const GROUND = H - 58;
-    const HEAD_TOP = 198;
+    const HEAD_TOP = 224;
     const CATCH_Y = HEAD_TOP + 12;
-    const HALF = 46;
+    const HALF = 42;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr);
@@ -192,7 +192,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       againBtn: document.getElementById('again-btn')!,
     };
 
-    const BEST_KEY = 'game:nailong:best';
+    const BEST_KEY = 'game:naiwa:best';
 
     type Cookie = { x: number; y: number; vy: number; r: number; rot: number; vr: number; passed: boolean };
     type Pop = { x: number; y: number; life: number; text: string };
@@ -372,80 +372,79 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       ctx.restore();
     }
 
-    function drawNailong(px: number) {
+    function drawNaiwa(px: number) {
       const sq = squash;
-      const bodyH = 78 * (1 - sq * 0.14);
-      const bodyW = 62 * (1 + sq * 0.1);
-      const headR = 40;
-      const headY = GROUND - bodyH - headR + 8;
-      const sway = Math.sin(time * 6) * 1.2;
+      const top = GROUND - 124 * (1 - sq * 0.1);
+      const bottom = GROUND - 2;
+      const wTop = 34;
+      const wBottom = 53;
+      const sway = Math.sin(time * 5) * 1.4;
+      const look = Math.max(-2.2, Math.min(2.2, (player.target - px) * 0.04));
 
       ctx.save();
       ctx.translate(px, 0);
 
       // 地面影子
-      ellipse(0, GROUND + 4, 54, 9, 'rgba(0,0,0,.3)');
+      ellipse(0, GROUND + 4, 56, 9, 'rgba(0,0,0,.3)');
 
-      // 脚
-      ellipse(-20, GROUND - 4, 13, 8, '#e2a92f');
-      ellipse(20, GROUND - 4, 13, 8, '#e2a92f');
+      // 短腿
+      ellipse(-20, bottom, 12, 7, '#e9b52f');
+      ellipse(20, bottom, 12, 7, '#e9b52f');
 
-      // 身体
-      const bg = ctx.createLinearGradient(0, GROUND - bodyH, 0, GROUND);
-      bg.addColorStop(0, '#ffd85e');
-      bg.addColorStop(1, '#f2b52c');
+      // 梨形身体：上窄下宽，没有脖子（网友版奶蛙的关键特征）
+      const bg = ctx.createLinearGradient(0, top, 0, bottom);
+      bg.addColorStop(0, '#ffd95f');
+      bg.addColorStop(1, '#f3b52a');
       ctx.beginPath();
-      ctx.ellipse(0, GROUND - bodyH / 2 - 4, bodyW / 2, bodyH / 2, 0, 0, Math.PI * 2);
+      ctx.moveTo(0, top);
+      ctx.bezierCurveTo(wTop * 1.15, top, wTop + 14, top + 46, wBottom * 0.72, bottom - 30);
+      ctx.bezierCurveTo(wBottom * 0.92, bottom - 6, wBottom * 0.56, bottom + 2, 0, bottom + 2);
+      ctx.bezierCurveTo(-wBottom * 0.56, bottom + 2, -wBottom * 0.92, bottom - 6, -wBottom * 0.72, bottom - 30);
+      ctx.bezierCurveTo(-wTop - 14, top + 46, -wTop * 1.15, top, 0, top);
+      ctx.closePath();
       ctx.fillStyle = bg;
       ctx.fill();
 
-      // 肚子
-      ellipse(0, GROUND - bodyH * 0.42, bodyW / 3.4, bodyH / 3.4, '#ffe9a8');
-
-      // 手
-      ellipse(-bodyW / 2 - 1 + sway, GROUND - bodyH * 0.66, 10, 13, '#f8c63c');
-      ellipse(bodyW / 2 + 1 - sway, GROUND - bodyH * 0.66, 10, 13, '#f8c63c');
-
-      // 头
-      const hg = ctx.createLinearGradient(0, headY - headR, 0, headY + headR);
-      hg.addColorStop(0, '#ffe27a');
-      hg.addColorStop(1, '#f7bf33');
-      ctx.beginPath();
-      ctx.ellipse(0, headY, headR, headR * 0.95, 0, 0, Math.PI * 2);
-      ctx.fillStyle = hg;
+      // 左上高光
+      const hl = ctx.createRadialGradient(-16, top + 30, 4, -16, top + 30, 66);
+      hl.addColorStop(0, 'rgba(255,255,255,.34)');
+      hl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hl;
       ctx.fill();
 
-      // 眼睛
-      const eyeY = headY - 4;
+      // 肚子
+      ellipse(0, bottom - 26, 36, 30, '#ffeaa6');
+
+      // 细手
+      ctx.save();
+      ctx.translate(-wBottom * 0.72 + sway, bottom - 52);
+      ctx.rotate(-0.5);
+      ellipse(0, 0, 5, 15, '#f6c235');
+      ctx.restore();
+      ctx.save();
+      ctx.translate(wBottom * 0.72 - sway, bottom - 52);
+      ctx.rotate(0.5);
+      ellipse(0, 0, 5, 15, '#f6c235');
+      ctx.restore();
+
+      // 凸出来的绿眼睛，压在头顶边缘
+      const eyeY = top + 7;
       for (const dir of [-1, 1]) {
-        const ex = dir * 15;
-        ctx.beginPath();
-        ctx.arc(ex, eyeY, 10, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(ex + Math.max(-3, Math.min(3, (player.target - px) * 0.03)), eyeY + 1, 6.4, 0, Math.PI * 2);
-        ctx.fillStyle = '#2f7d4a';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(ex + Math.max(-3, Math.min(3, (player.target - px) * 0.03)), eyeY + 1, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#141b12';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(ex - 2, eyeY - 3, 2.1, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
+        const ex = dir * 18;
+        ellipse(ex, eyeY, 12, 10.5, '#f7cf49');
+        ellipse(ex, eyeY, 10, 8.8, '#7fc45a');
+        ellipse(ex + look, eyeY + 1.4, 5, 4.8, '#1b2410');
+        ellipse(ex - 2.4, eyeY - 2.2, 2, 1.8, 'rgba(255,255,255,.9)');
       }
 
-      // 嘴
+      // 一字嘴
       ctx.beginPath();
-      ctx.ellipse(0, headY + 15, 4.2, 5.2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#3a2a12';
-      ctx.fill();
-
-      // 腮红
-      ellipse(-25, headY + 10, 6, 4, 'rgba(255,150,120,.55)');
-      ellipse(25, headY + 10, 6, 4, 'rgba(255,150,120,.55)');
+      ctx.moveTo(-10, top + 40);
+      ctx.quadraticCurveTo(0, top + 42, 10, top + 40);
+      ctx.strokeStyle = '#4a3512';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
 
       ctx.restore();
     }
@@ -489,7 +488,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         ctx.restore();
       }
 
-      drawNailong(player.x);
+      drawNaiwa(player.x);
 
       // +10 飘字
       for (const p of pops) {

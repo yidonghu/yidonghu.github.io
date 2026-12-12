@@ -192,7 +192,7 @@ tags: ["小游戏"]
 ---
 ```
 
-游戏本体写在 `src/pages/game/play.astro`：`<canvas>` + 一段 `<script>`，状态机 `ready / playing / over`，键盘方向键与指针都能控制，最高分存 `localStorage`（键名 `game:nailong:best`）。想换游戏就替换那个文件，列表和详情页不用动。
+游戏本体写在 `src/pages/game/play.astro`：`<canvas>` + 一段 `<script>`，状态机 `ready / playing / over`，键盘方向键与指针都能控制，最高分存 `localStorage`（键名 `game:naiwa:best`）。想换游戏就替换那个文件，列表和详情页不用动。
 
 最快的做法是后台「页面」页签 →「+ 新页面」→ 填标题和路径 → 保存 → 去「发布」推送，等 Actions 跑完即可访问。
 
