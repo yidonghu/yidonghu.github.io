@@ -1,0 +1,103 @@
+---
+// 独立页面：不套 BaseLayout，保证打开即跳，不闪顶栏
+const target = 'https://yidonghu.lanzouq.com/b01i638pve';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>跳转中 · yidonghu</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b1322;
+        --fg: #f2f5fa;
+        --dim: #a7b3c6;
+        --accent: #e4b863;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #eae9e2;
+          --fg: #1b2129;
+          --dim: #5c6673;
+          --accent: #7a5a15;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 6vh 5vw;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      }
+
+      .box {
+        width: min(34rem, 100%);
+        padding: 1.9rem 1.8rem;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.09);
+        backdrop-filter: blur(24px) saturate(150%);
+        -webkit-backdrop-filter: blur(24px) saturate(150%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+      }
+
+      .label {
+        margin: 0 0 0.4rem;
+        font: 500 10.5px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.14em;
+        color: var(--dim);
+      }
+
+      h1 {
+        margin: 0 0 0.9rem;
+        font-size: 1.4rem;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        margin: 0 0 1.5rem;
+        font-size: 0.92rem;
+        line-height: 1.85;
+        color: var(--dim);
+        word-break: break-all;
+      }
+
+      a.btn {
+        display: inline-block;
+        padding: 0.72rem 1.3rem;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #10151c;
+        font: 600 12.5px/1 ui-monospace, Consolas, monospace;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <p class="label">REDIRECT</p>
+      <h1>正在跳转…</h1>
+      <p>正在前往下载页。没反应就点下面的按钮：{target}</p>
+      <a class="btn" href={target} rel="noopener">前往蓝奏云 →</a>
+    </div>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </body>
+</html>
