@@ -4,11 +4,11 @@ import PostCard from '../components/PostCard.astro';
 import ResourceCard from '../components/ResourceCard.astro';
 import TagPill from '../components/TagPill.astro';
 import { site } from '../config/site';
-import { getAllPosts, getAllResources, allTags } from '../lib/content';
+import { getAllPosts, getAllResources, countAllTags } from '../lib/content';
 
 const posts = getAllPosts();
 const resources = getAllResources();
-const tags = allTags(posts);
+const tags = countAllTags();
 const latest = posts.slice(0, 5);
 const latestResources = resources.slice(0, 3);
 const modules = site.layout.homeModules;

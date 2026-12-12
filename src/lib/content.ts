@@ -1,3 +1,5 @@
+import { getAllGames } from './games';
+
 type MdModule = {
   frontmatter?: Record<string, any>;
   default?: any;
@@ -153,4 +155,94 @@ export function formatDate(value: string | Date): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}.${m}.${day}`;
+}
+
+/* ---------- 统一标签系统：文章 / 资源 / 自定义页面 / 游戏 共用 ---------- */
+
+export type TagEntry = {
+  kind: 'post' | 'resource' | 'page' | 'game';
+  kindLabel: string;
+  slug: string;
+  title: string;
+  href: string;
+  date: string;
+  tags: string[];
+};
+
+function tagsOf(data: Record<string, any>): string[] {
+  return Array.isArray(data.tags) ? data.tags.filter((t) => typeof t === 'string' && t.trim()) : [];
+}
+
+/** 所有带 tags 的内容，统一成一种结构，供标签墙和标签页使用 */
+export function getAllTagged(): TagEntry[] {
+  const out: TagEntry[] = [];
+
+  for (const p of getAllPosts()) {
+    out.push({
+      kind: 'post',
+      kindLabel: '文章',
+      slug: p.slug,
+      title: p.data.title ?? p.slug,
+      href: `/posts/${p.slug}/`,
+      date: String(p.data.pubDate ?? ''),
+      tags: tagsOf(p.data),
+    });
+  }
+
+  for (const r of getAllResources()) {
+    out.push({
+      kind: 'resource',
+      kindLabel: '资源',
+      slug: r.slug,
+      title: r.data.title ?? r.slug,
+      href: `/resources/${r.slug}/`,
+      date: String(r.data.updated ?? ''),
+      tags: tagsOf(r.data),
+    });
+  }
+
+  for (const g of getAllPages()) {
+    out.push({
+      kind: 'page',
+      kindLabel: '页面',
+      slug: g.slug,
+      title: g.data.title ?? g.slug,
+      href: `/${g.slug}/`,
+      date: String(g.data.updated ?? ''),
+      tags: tagsOf(g.data),
+    });
+  }
+
+  for (const g of getAllGames()) {
+    out.push({
+      kind: 'game',
+      kindLabel: '游戏',
+      slug: g.slug,
+      title: g.data.title ?? g.slug,
+      href: `/game/${g.slug}/`,
+      date: String(g.data.updated ?? ''),
+      tags: tagsOf(g.data),
+    });
+  }
+
+  return out.filter((e) => e.tags.length > 0);
+}
+
+/** 标签统计：跨四类内容合并计数 */
+export function countAllTags(entries: TagEntry[] = getAllTagged()): Array<{ tag: string; count: number }> {
+  const map = new Map<string, number>();
+  for (const e of entries) {
+    for (const t of e.tags) map.set(t, (map.get(t) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+/** 某个标签下的所有条目（文章在前，其余按日期倒序） */
+export function getTagEntries(tag: string): TagEntry[] {
+  const order: Record<TagEntry['kind'], number> = { post: 0, resource: 1, page: 2, game: 3 };
+  return getAllTagged()
+    .filter((e) => e.tags.includes(tag))
+    .sort((a, b) => order[a.kind] - order[b.kind] || (a.date < b.date ? 1 : -1));
 }

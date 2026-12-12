@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TagPill from '../components/TagPill.astro';
 import { getAllPages, formatDate } from '../lib/content';
 
 export async function getStaticPaths() {
@@ -9,6 +10,13 @@ export async function getStaticPaths() {
 const { page } = Astro.props;
 const data = page.data;
 const hasBody = page.body.trim().length > 0;
+const tags: string[] = Array.isArray(data.tags) ? data.tags : [];
+
+// 把「更新于 / 导航 / 简介」统一收集，避免出现孤零零的分隔符
+const meta: string[] = [];
+if (data.updated) meta.push(`更新于 ${formatDate(data.updated)}`);
+if (data.nav) meta.push('已加入顶栏导航');
+if (data.description) meta.push(data.description);
 ---
 <BaseLayout title={data.title} description={data.description}>
   <div class="breadcrumb">
@@ -18,14 +26,22 @@ const hasBody = page.body.trim().length > 0;
   <header class="post-head">
     <h1>{data.title}</h1>
     <div class="post-meta">
-      {data.updated && <span>更新于 {formatDate(data.updated)}</span>}
-      {data.updated && data.nav && <span class="sep">·</span>}
-      {data.nav && <span>已加入顶栏导航</span>}
-      {data.description && <><span class="sep">·</span><span>{data.description}</span></>}
+      {meta.map((m, i) => (
+        <>
+          {i > 0 && <span class="sep">·</span>}
+          <span>{m}</span>
+        </>
+      ))}
+      {tags.length > 0 && (
+        <>
+          {meta.length > 0 && <span class="sep">·</span>}
+          {tags.map((t) => <TagPill tag={t} />)}
+        </>
+      )}
     </div>
   </header>
 
   <article class="prose">
-    {hasBody ? <page.Content /> : <p class="mute">这个页面还没有内容，去后台「页面」里补上正文即可。</p>}
+    {hasBody ? <page.Content /> : <p class="mute">这个页面还没有内容，写点正文就能显示。</p>}
   </article>
 </BaseLayout>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagPill from '../../components/TagPill.astro';
 import { getAllResources, formatDate } from '../../lib/content';
 import { site } from '../../config/site';
 
@@ -60,7 +61,13 @@ const reportUrl = `${site.github}/yidonghu.github.io/issues/new?title=${encodeUR
         ) : (
           <p>{data.summary}</p>
         )}
-        {tags.length > 0 && <p class="mute" style="font-family:var(--mono);font-size:12px">标签：{tags.map((t) => `#${t}`).join(' ')}</p>}
+        {tags.length > 0 && (
+          <p class="res-tags">
+            {tags.map((t) => (
+              <TagPill tag={t} />
+            ))}
+          </p>
+        )}
       </article>
     </div>
   </div>
