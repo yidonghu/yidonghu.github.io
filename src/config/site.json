@@ -24,6 +24,10 @@
       "href": "/game"
     },
     {
+      "label": "音乐",
+      "href": "/game/music"
+    },
+    {
       "label": "待办",
       "href": "/todo"
     },
