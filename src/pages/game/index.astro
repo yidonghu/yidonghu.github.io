@@ -7,48 +7,32 @@ const games = getAllGames();
 ---
 
 <BaseLayout title="游戏" description="自己写的小游戏，以及一些相关的记录。">
-  <section class="hero">
-    <div class="copy">
-      <span class="badge"><i aria-hidden="true"></i>AI 二创 · 一个没有作者的梗</span>
-
-      <h1 class="big">点一下，<br />就狂笑。</h1>
-
-      <p class="lead">
-        奶蛙，网友也叫它 Milky Frog：梨形身材、凸起的绿眼睛、一字嘴。
-        一次 AI 生成跑偏，加上无数人的接力，长成了最近刷屏的那只黄色胖子。
-      </p>
-
-      <button class="cta" id="clip-play" type="button">
-        <span class="ico" aria-hidden="true">▶</span>
-        播放视频
-        <span class="arrow" aria-hidden="true">→</span>
-      </button>
-
-      <dl class="stats">
-        <div><dt>作者</dt><dd>不详</dd></div>
-        <div><dt>官方</dt><dd>未认领</dd></div>
-        <div><dt>视频</dt><dd>1 段</dd></div>
-      </dl>
-    </div>
-
-    <div class="device">
-      <div class="screen">
-        <span class="notch" aria-hidden="true"></span>
-        <button class="poster" id="poster" type="button" aria-label="点击播放奶蛙视频">
-          <img src="/naiwa.jpg" alt="奶蛙" />
-          <span class="hint">点击播放</span>
-        </button>
-        <video id="clip" class="clip" src="/naiwa.mp4" playsinline controls preload="metadata" hidden></video>
-      </div>
-    </div>
-  </section>
-
   <div class="section-head">
     <span class="label">游戏</span>
     <span class="line"></span>
   </div>
 
   <div class="game-grid">
+    <article class="game-card">
+      <div class="gc-top">
+        <span class="gc-index">00</span>
+        <span class="gc-kind">主角</span>
+      </div>
+
+      <h2 class="gc-title">
+        <a href="/game/Milky-Frog/">奶蛙 · Milky-Frog</a>
+      </h2>
+
+      <p class="gc-sum">点一下，就狂笑。梨形身材、凸绿眼睛、一字嘴的那只黄色胖子。</p>
+
+      <div class="gc-foot">
+        <span class="gc-date">INTRO</span>
+        <div class="gc-actions">
+          <a class="btn btn-main" href="/game/Milky-Frog/">进去看</a>
+        </div>
+      </div>
+    </article>
+
     {games.map((g, i) => (
       <article class="game-card">
         <div class="gc-top">
@@ -79,213 +63,6 @@ const games = getAllGames();
 </BaseLayout>
 
 <style>
-  /* ---------- 英雄区：左文案 + 右手机框 ---------- */
-  .hero {
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
-    padding: 1.5rem 0 3.5rem;
-    border-bottom: 1px solid var(--line-soft);
-    margin-bottom: 2.5rem;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.32rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass);
-    box-shadow: var(--glass-edge);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    font-family: var(--mono);
-    font-size: 11.5px;
-    letter-spacing: 0.02em;
-    color: var(--fg-dim);
-  }
-
-  .badge i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
-  }
-
-  .big {
-    margin: 1.15rem 0 1.1rem;
-    font-size: clamp(2.6rem, 6.4vw, 4.4rem);
-    line-height: 0.94;
-    letter-spacing: -0.035em;
-    font-weight: 700;
-    color: var(--fg-strong);
-  }
-
-  .lead {
-    max-width: 26rem;
-    margin: 0 0 1.9rem;
-    font-size: 0.98rem;
-    line-height: 1.85;
-    color: var(--fg-dim);
-  }
-
-  .cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.78rem 1.4rem;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: var(--accent);
-    color: #10151c;
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--accent) 70%, transparent);
-    transition: transform 0.18s ease, filter 0.18s ease;
-  }
-
-  .cta:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.06);
-  }
-
-  .cta .ico {
-    font-size: 10px;
-  }
-
-  .cta .arrow {
-    transition: transform 0.18s ease;
-  }
-
-  .cta:hover .arrow {
-    transform: translateX(3px);
-  }
-
-  .stats {
-    display: flex;
-    gap: clamp(1.5rem, 3vw, 2.6rem);
-    margin: 2.4rem 0 0;
-    padding-top: 1.35rem;
-    border-top: 1px dashed var(--line);
-  }
-
-  .stats div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.15rem;
-  }
-
-  .stats dd {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--fg-strong);
-  }
-
-  .stats dt {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    color: var(--fg-mute);
-  }
-
-  /* ---------- 手机框 ---------- */
-  .device {
-    justify-self: center;
-    width: min(320px, 78vw);
-    padding: 10px;
-    border-radius: 44px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-strong);
-    box-shadow: var(--glass-edge), var(--glass-shadow);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-  }
-
-  .screen {
-    position: relative;
-    aspect-ratio: 9 / 18.5;
-    border-radius: 35px;
-    overflow: hidden;
-    background: var(--bg);
-    border: 1px solid var(--line-soft);
-  }
-
-  .notch {
-    position: absolute;
-    top: 9px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 34%;
-    height: 15px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--bg) 78%, #000 22%);
-    border: 1px solid var(--line-soft);
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .poster {
-    position: absolute;
-    inset: 0;
-    display: block;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-
-  .poster img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease, filter 0.3s ease;
-  }
-
-  .poster:hover img {
-    transform: scale(1.03);
-    filter: brightness(0.92);
-  }
-
-  .poster .hint {
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    transform: translateX(-50%);
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(10, 14, 22, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: #fff;
-    font-family: var(--mono);
-    font-size: 11px;
-    white-space: nowrap;
-  }
-
-  .clip {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    background: #000;
-  }
-
-  .clip[hidden],
-  .poster[hidden] {
-    display: none;
-  }
-
-  /* ---------- 卡片列表 ---------- */
   .game-grid {
     display: grid;
     gap: 1rem;
@@ -393,46 +170,4 @@ const games = getAllGames();
   .gc-empty {
     color: var(--fg-mute);
   }
-
-  @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: 1fr;
-      padding-bottom: 2.5rem;
-    }
-
-    .device {
-      order: 2;
-      width: min(260px, 70vw);
-    }
-
-    .lead {
-      max-width: none;
-    }
-  }
 </style>
-
-<script>
-  const poster = document.getElementById('poster');
-  const clip = document.getElementById('clip') as HTMLVideoElement | null;
-  const cta = document.getElementById('clip-play');
-
-  function playClip() {
-    if (!clip || !poster) return;
-    poster.hidden = true;
-    clip.hidden = false;
-    clip.currentTime = 0;
-    clip.play().catch(() => {
-      // 浏览器拦自动播放时，保留原生控制条让用户手动点一下
-      clip.controls = true;
-    });
-  }
-
-  poster?.addEventListener('click', playClip);
-  cta?.addEventListener('click', playClip);
-
-  clip?.addEventListener('ended', () => {
-    if (!clip || !poster) return;
-    clip.hidden = true;
-    poster.hidden = false;
-  });
-</script>
